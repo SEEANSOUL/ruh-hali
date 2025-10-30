@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'MoodMatch - Ruh Haline Göre Sohbet',
-  description: 'Anonim sohbet uygulaması - Ruh halinizi paylaşın, eşleşin, konuşun!',
+  title: 'Trello Clone - Görev Yönetimi',
+  description: 'Modern ve kullanıcı dostu görev yönetim uygulaması',
 }
 
 export default function RootLayout({
@@ -13,7 +13,7 @@ export default function RootLayout({
 }) {
   return (
     <html lang="tr">
-      <body>{children}</body>
+      <body className="antialiased">{children}</body>
     </html>
   )
 }

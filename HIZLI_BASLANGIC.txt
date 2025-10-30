@@ -1,0 +1,35 @@
+TRELLO CLONE - HIZLI BAŞLANGIÇ
+=====================================
+
+1. .env.local DOSYASI OLUŞTURUN
+   
+   Proje kök dizininde .env.local dosyası oluşturun:
+   
+   NEXT_PUBLIC_APPWRITE_ENDPOINT=https://sunday.trackltup.com/v1
+   NEXT_PUBLIC_APPWRITE_PROJECT_ID=69014484000b6c709dd7
+   NEXT_PUBLIC_APPWRITE_DATABASE_ID=BURAYA_DATABASE_ID
+   NEXT_PUBLIC_APPWRITE_COLLECTION_BOARDS=boards
+   NEXT_PUBLIC_APPWRITE_COLLECTION_LISTS=lists
+   NEXT_PUBLIC_APPWRITE_COLLECTION_CARDS=cards
+
+2. APPWRITE KONSOL'DA YAPILMASI GEREKENLER:
+   
+   a) Database oluşturun
+   b) 3 collection oluşturun: boards, lists, cards
+   c) Her collection için Users grubuna izin verin
+   d) Email authentication'ı aktif edin
+   
+   → Detaylı adımlar: APPWRITE_KURULUM.md
+
+3. UYGULAMAYI ÇALIŞTIRIN:
+   
+   npm install
+   npm run dev
+
+4. TEST EDİN:
+   
+   http://localhost:3000 → Kayıt Ol → İlk tahtanızı oluşturun
+
+=====================================
+DETAYLI BİLGİ: APPWRITE_KURULUM.md
+=====================================
