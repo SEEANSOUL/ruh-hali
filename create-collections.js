@@ -8,7 +8,7 @@ client
 const databases = new Databases(client);
 const { ID } = require('appwrite');
 
-const DATABASE_ID = 'your_database_id_here'; // Buraya database ID yazın
+const DATABASE_ID = '69014484000b6c709dd7'; // Database ID from .env.local
 
 async function createCollections() {
   console.log('🚀 Collections oluşturuluyor...\n');

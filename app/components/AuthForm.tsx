@@ -91,7 +91,7 @@ export default function AuthForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-500 via-purple-500 to-pink-500 p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#3c3c3c] p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -103,7 +103,7 @@ export default function AuthForm() {
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: 'spring' }}
-            className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-500 rounded-2xl mx-auto flex items-center justify-center mb-4"
+            className="w-16 h-16 bg-[#3c3c3c] rounded-2xl mx-auto flex items-center justify-center mb-4"
           >
             {isLogin ? (
               <LogIn className="w-8 h-8 text-white" />
@@ -133,7 +133,7 @@ export default function AuthForm() {
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c3c3c] focus:border-transparent"
                 required
                 placeholder="John Doe"
               />
@@ -191,7 +191,7 @@ export default function AuthForm() {
             whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={loading}
-            className="w-full bg-gradient-to-r from-blue-500 to-purple-500 text-white py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+            className="w-full bg-[#3c3c3c] text-white py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl hover:bg-[#4a4a4a] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
           >
             {loading ? (
               <>
@@ -215,7 +215,7 @@ export default function AuthForm() {
               setPassword('');
               setName('');
             }}
-            className="text-blue-500 hover:text-blue-600 font-medium"
+            className="text-[#3c3c3c] hover:text-[#4a4a4a] font-medium"
           >
             {isLogin ? "Hesabınız yok mu? Kayıt olun" : "Zaten hesabınız var mı? Giriş yapın"}
           </button>

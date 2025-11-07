@@ -4,7 +4,13 @@
 
 @layer base {
   body {
-    @apply bg-gray-50;
+    @apply bg-[#1e1e1e] antialiased;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-gray-800;
   }
 }
 
@@ -14,20 +20,20 @@
 
 /* Custom scrollbar */
 ::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  @apply bg-gray-100;
+  @apply bg-transparent;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-gray-300 rounded-full;
+  @apply bg-gray-600 rounded-full;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-400;
+  @apply bg-gray-500;
 }
 
 

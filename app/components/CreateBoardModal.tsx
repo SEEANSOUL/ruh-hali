@@ -23,15 +23,17 @@ export default function CreateBoardModal({ onClose }: { onClose: () => void }) {
 
     setLoading(true);
     try {
+      const shareToken = generateId();
       const board = await databases.createDocument(DATABASE_ID, COLLECTIONS.BOARDS, generateId(), {
         name: boardName,
         owner: currentUser?.$id,
         members: [currentUser?.$id],
+        shareToken,
         createdAt: new Date().toISOString(),
       });
 
       // Create default lists
-      const lists = ['To Do', 'Doing', 'Done'];
+      const lists = ['Yapılacaklar', 'Yapılıyor', 'Yapıldı'];
       for (let i = 0; i < lists.length; i++) {
         await databases.createDocument(DATABASE_ID, COLLECTIONS.LISTS, generateId(), {
           boardId: board.$id,
@@ -41,7 +43,6 @@ export default function CreateBoardModal({ onClose }: { onClose: () => void }) {
         });
       }
 
-      addBoard({ ...board, lists: [] });
       onClose();
       window.location.href = `/board/${board.$id}`;
     } catch (error: any) {
@@ -103,7 +104,7 @@ export default function CreateBoardModal({ onClose }: { onClose: () => void }) {
                 onChange={(e) => setBoardName(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && createBoard()}
                 placeholder="Örn: Kişisel Projeler"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c3c3c]"
                 autoFocus
               />
             </div>
@@ -118,7 +119,7 @@ export default function CreateBoardModal({ onClose }: { onClose: () => void }) {
               <button
                 onClick={createBoard}
                 disabled={loading || !boardName.trim()}
-                className="flex-1 px-4 py-2 bg-gradient-to-r from-blue-500 to-purple-500 text-white rounded-lg hover:shadow-lg transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 bg-[#3c3c3c] text-white rounded-lg hover:shadow-lg hover:bg-[#4a4a4a] transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? 'Oluşturuluyor...' : 'Oluştur'}
               </button>

@@ -5,7 +5,7 @@ export { Query } from 'appwrite';
 
 // Get environment variables
 const endpoint = process.env.NEXT_PUBLIC_APPWRITE_ENDPOINT || 'https://sunday.trackltup.com/v1';
-const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || '6901444d00396553e9dc';
+const projectId = process.env.NEXT_PUBLIC_APPWRITE_PROJECT_ID || '69014484000b6c709dd7';
 
 // Validate configuration
 if (!projectId) {
