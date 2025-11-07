@@ -1,4 +1,4 @@
-# ✅ Trello Clone - Tamamlanan Adımlar
+# ✅ Palalorelo - Tamamlanan Adımlar
 
 ## 🎉 Yapılan Değişiklikler
 

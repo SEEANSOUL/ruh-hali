@@ -1,4 +1,4 @@
-# 🚀 Trello Clone - Appwrite Kolay Kurulum
+# 🚀 Palalorelo - Appwrite Kolay Kurulum
 
 ## 1️⃣ Database Oluşturma
 

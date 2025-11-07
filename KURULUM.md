@@ -1,4 +1,4 @@
-# Trello Clone - Kurulum Rehberi
+# Palalorelo - Kurulum Rehberi
 
 ## 🚀 Hızlı Başlangıç
 
@@ -18,7 +18,7 @@ npm install
 #### b) Proje Oluşturun
 
 1. "Create Project" butonuna tıklayın
-2. Proje adı: "Trello Clone"
+2. Proje adı: "Palalorelo"
 3. **Project ID'yi kopyalayın** (örnek: `67abc123def456`)
 
 #### c) Database ve Collections Oluşturun
@@ -118,16 +118,4 @@ APPWRITE_SETUP.md dosyasını takip ederek collections oluşturun.
 
 ## 📝 Önemli Notlar
 
-1. Collection ID'ler **tam olarak** `boards`, `lists`, `cards` olmalı
-2. Environment variable'lar `NEXT_PUBLIC_` ile başlamalı
-3. Serveri değişiklik sonrası yeniden başlatın
-4. Permissions ayarları kritik - Users group'a tüm izinleri verin
-
-## 🎉 Test
-
-1. http://localhost:3000 adresine gidin
-2. "Kayıt Ol" butonuna tıklayın
-3. Test hesabı oluşturun
-4. İlk tahtanızı oluşturun
-5. Listeler ve kartlar ekleyin
-6. Drag & drop özelliğini test edin
+1. Collection ID'ler **tam olarak** `boards`, `lists`, `

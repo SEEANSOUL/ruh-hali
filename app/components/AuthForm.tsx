@@ -115,7 +115,7 @@ export default function AuthForm() {
             {isLogin ? 'Giriş Yap' : 'Kayıt Ol'}
           </h2>
           <p className="text-gray-600 mt-2">
-            Trello Clone'a hoş geldiniz
+            Palalorelo'ya hoş geldiniz
           </p>
         </div>
 

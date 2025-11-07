@@ -8,7 +8,7 @@
 ## 2. Proje Oluşturma
 
 1. Console'da "Create Project" butonuna tıklayın
-2. Proje adını girin (örn: "Trello Clone")
+2. Proje adını girin (örn: "Palalorelo")
 3. Project ID'yi kopyalayın
 4. `.env.local` dosyasındaki `NEXT_PUBLIC_APPWRITE_PROJECT_ID` değişkenine yapıştırın
 

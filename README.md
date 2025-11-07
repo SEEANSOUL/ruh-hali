@@ -1,4 +1,4 @@
-# Trello Clone - Görev Yönetim Uygulaması
+# Palalorelo - Görev Yönetim Uygulaması
 
 Modern, kullanıcı dostu ve gerçek zamanlı çalışan bir Trello klonu. Appwrite altyapısı ile authentication, database ve realtime özellikler sunar.
 
@@ -168,4 +168,4 @@ MIT License
 
 ## 👨‍💻 Geliştirici
 
-Trello Clone - Modern görev yönetim uygulaması
+Palalorelo - Modern görev yönetim uygulaması

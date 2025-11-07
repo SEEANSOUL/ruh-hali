@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useDraggable } from '@dnd-kit/core';
-import { Calendar, Tag, Users, CheckSquare, Edit2, Trash2, GripVertical } from 'lucide-react';
+import { Calendar, Tag, Users, CheckSquare, Edit2, Trash2, GripVertical, User } from 'lucide-react';
 import { format } from 'date-fns';
 import { Card } from '@/store/boardStore';
 import CardModal from './CardModal';
@@ -16,6 +16,8 @@ interface CardComponentProps {
 
 export default function CardComponent({ card, index, onUpdate, onDelete }: CardComponentProps) {
   const [showModal, setShowModal] = useState(false);
+  const [isInlineEditing, setIsInlineEditing] = useState(false);
+  const [inlineTitle, setInlineTitle] = useState(card.title);
   const { attributes, listeners, setNodeRef, transform, isDragging } = useDraggable({
     id: card.$id,
   });
@@ -26,6 +28,7 @@ export default function CardComponent({ card, index, onUpdate, onDelete }: CardC
   const checklists = Array.isArray(card.checklists) ? card.checklists : [];
   const completedChecklists = checklists.filter((item) => item.completed).length || 0;
   const totalChecklists = checklists.length || 0;
+  const creator = card.assignedUsers && card.assignedUsers.length > 0 ? card.assignedUsers[0] : null;
 
   const style = transform ? {
     transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
@@ -37,22 +40,39 @@ export default function CardComponent({ card, index, onUpdate, onDelete }: CardC
     }
   };
 
+  const handleInlineSave = () => {
+    if (!inlineTitle.trim()) return;
+    if (onUpdate) {
+      onUpdate(card.$id, { title: inlineTitle.trim() });
+    }
+    setIsInlineEditing(false);
+  };
+
+  const handleInlineCancel = () => {
+    setInlineTitle(card.title);
+    setIsInlineEditing(false);
+  };
+
+  useEffect(() => {
+    setInlineTitle(card.title);
+  }, [card.title]);
+
   return (
     <>
       <div
         ref={setNodeRef}
         style={style}
         {...attributes}
-        className={`bg-white rounded-2xl p-4 shadow-sm border border-gray-200 hover:shadow-md transition-all relative ${isDragging ? 'shadow-lg opacity-50 rotate-2' : ''}`}
+        {...listeners}
+        className={`relative rounded-2xl border border-white/10 bg-[#1a1a1a]/95 p-4 text-white/80 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all ${isDragging ? 'shadow-lg opacity-50 rotate-2' : 'hover:shadow-[0_18px_40px_rgba(0,0,0,0.55)]'}`}
       >
         {/* Drag Handle Icon */}
         <div 
-          {...listeners}
           style={{ touchAction: 'none' }}
-          className="absolute top-3 left-3 cursor-grab active:cursor-grabbing p-1.5 hover:bg-gray-100 rounded-lg transition z-10"
+          className="pointer-events-none absolute top-3 left-3 rounded-lg p-1.5"
           title="Sürükle"
         >
-          <GripVertical className="w-5 h-5 text-gray-400" />
+          <GripVertical className="w-5 h-5 text-white/40" />
         </div>
         
         {/* Content layer */}
@@ -63,78 +83,120 @@ export default function CardComponent({ card, index, onUpdate, onDelete }: CardC
             setShowModal(true);
           }}
         >
-          {/* Labels */}
-          {card.labels && Array.isArray(card.labels) && card.labels.length > 0 && (
-            <div className="flex gap-1 mb-2">
-              {card.labels.map((label) => (
-                <span
-                  key={label.id}
-                  className="px-2 py-0.5 rounded-full text-xs font-medium"
-                  style={{ backgroundColor: label.color + '20', color: label.color }}
+          {isInlineEditing ? (
+            <div className="space-y-3">
+              <input
+                value={inlineTitle}
+                onChange={(e) => setInlineTitle(e.target.value)}
+                placeholder="Kart başlığı..."
+                className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-white/30"
+                autoFocus
+              />
+              <div className="flex items-center gap-2">
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleInlineSave();
+                  }}
+                  className="rounded-lg bg-white/15 px-3 py-1.5 text-xs font-medium text-white transition hover:bg-white/25"
                 >
-                  {label.text}
-                </span>
-              ))}
+                  Kaydet
+                </button>
+                <button
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleInlineCancel();
+                  }}
+                  className="rounded-lg px-3 py-1.5 text-xs font-medium text-white/50 transition hover:bg-white/10"
+                >
+                  İptal
+                </button>
+              </div>
             </div>
+          ) : (
+            <>
+              {/* Labels */}
+              {card.labels && Array.isArray(card.labels) && card.labels.length > 0 && (
+                <div className="mb-2 flex gap-1">
+                  {card.labels.map((label) => (
+                    <span
+                      key={label.id}
+                      className="rounded-full px-2 py-0.5 text-xs font-medium"
+                      style={{ backgroundColor: label.color + '33', color: label.color }}
+                    >
+                      {label.text}
+                    </span>
+                  ))}
+                </div>
+              )}
+
+              {/* Title with Actions */}
+              <div className="mb-2 flex items-start justify-between gap-2">
+                <div className="flex-1">
+                  <h4 className="font-medium text-white">{card.title}</h4>
+                  {creator && (
+                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/60">
+                      <User className="h-3 w-3" />
+                      {creator}
+                    </span>
+                  )}
+                </div>
+                {!isDragging && (
+                  <div className="flex items-center gap-1">
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setIsInlineEditing(true);
+                      }}
+                      className="rounded-lg p-1.5 transition hover:bg-white/15"
+                      title="Düzenle"
+                    >
+                      <Edit2 className="h-4 w-4 text-white/60" />
+                    </button>
+                    <button
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleDelete();
+                      }}
+                      className="rounded-lg p-1.5 transition hover:bg-red-500/20"
+                      title="Sil"
+                    >
+                      <Trash2 className="h-4 w-4 text-red-400" />
+                    </button>
+                  </div>
+                )}
+              </div>
+
+              {/* Description Preview */}
+              {card.description && (
+                <p className="mb-2 line-clamp-2 text-sm text-white/60">{card.description}</p>
+              )}
+
+              {/* Metadata */}
+              <div className="flex items-center gap-3 text-xs text-white/50">
+                {dueDate && (
+                  <div className={`flex items-center gap-1 ${isOverdue ? 'text-red-300 font-semibold' : ''}`}>
+                    <Calendar className="h-3 w-3" />
+                    <span>{format(dueDate, 'dd MMM')}</span>
+                  </div>
+                )}
+                
+                {totalChecklists > 0 && (
+                  <div className="flex items-center gap-1">
+                    <CheckSquare className="h-3 w-3" />
+                    <span>{completedChecklists}/{totalChecklists}</span>
+                  </div>
+                )}
+                
+                {card.assignedUsers && card.assignedUsers.length > 0 && (
+                  <div className="flex items-center gap-1">
+                    <Users className="h-3 w-3" />
+                    <span>{card.assignedUsers.length}</span>
+                  </div>
+                )}
+              </div>
+            </>
           )}
-
-          {/* Title with Actions */}
-          <div className="flex items-start justify-between gap-2 mb-2">
-            <h4 className="font-medium text-gray-800 flex-1">{card.title}</h4>
-            {!isDragging && (
-              <div className="flex items-center gap-1">
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    setShowModal(true);
-                  }}
-                  className="p-1.5 hover:bg-gray-100 rounded-lg transition"
-                  title="Düzenle"
-                >
-                  <Edit2 className="w-4 h-4 text-gray-600" />
-                </button>
-                <button
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleDelete();
-                  }}
-                  className="p-1.5 hover:bg-red-50 rounded-lg transition"
-                  title="Sil"
-                >
-                  <Trash2 className="w-4 h-4 text-red-600" />
-                </button>
-              </div>
-            )}
-          </div>
-
-          {/* Description Preview */}
-          {card.description && (
-            <p className="text-sm text-gray-600 mb-2 line-clamp-2">{card.description}</p>
-          )}
-
-          {/* Metadata */}
-          <div className="flex items-center gap-3 text-xs text-gray-500">
-            {dueDate && (
-              <div className={`flex items-center gap-1 ${isOverdue ? 'text-red-600 font-semibold' : ''}`}>
-                <Calendar className="w-3 h-3" />
-                <span>{format(dueDate, 'dd MMM')}</span>
-              </div>
-            )}
-            
-            {totalChecklists > 0 && (
-              <div className="flex items-center gap-1">
-                <CheckSquare className="w-3 h-3" />
-                <span>{completedChecklists}/{totalChecklists}</span>
-              </div>
-            )}
-            
-            {card.assignedUsers && card.assignedUsers.length > 0 && (
-              <div className="flex items-center gap-1">
-                <Users className="w-3 h-3" />
-                <span>{card.assignedUsers.length}</span>
-              </div>
-            )}
-          </div>
         </div>
       </div>
     

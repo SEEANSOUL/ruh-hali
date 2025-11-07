@@ -121,8 +121,8 @@ export default function BoardsList() {
       {/* Header */}
       <div className="max-w-6xl mx-auto mb-8">
         <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent mb-2">Trello Clone</h1>
+          <div className="flex flex-col gap-1">
+            <h1 className="text-5xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent mb-2">Palalorelo</h1>
             <p className="text-gray-600">Görevlerinizi organize edin</p>
           </div>
           

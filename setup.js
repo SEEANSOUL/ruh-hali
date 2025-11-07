@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 
-console.log('🚀 Trello Clone Kurulum\n');
+console.log('🚀 Palalorelo Kurulum\n');
 
 // .env.local dosyasını kontrol et
 const envPath = path.join(__dirname, '.env.local');

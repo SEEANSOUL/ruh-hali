@@ -2,8 +2,8 @@ import type { Metadata } from 'next'
 import './globals.css'
 
 export const metadata: Metadata = {
-  title: 'Trello Clone - Görev Yönetimi',
-  description: 'Modern ve kullanıcı dostu görev yönetim uygulaması',
+  title: 'Palalorelo - Görev Yönetimi',
+  description: 'Modern Palalorelo uygulaması ile görevlerinizi organize edin',
 }
 
 export default function RootLayout({

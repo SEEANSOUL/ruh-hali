@@ -1,9 +1,10 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { DndContext, DragEndEvent, DragStartEvent, DragOverlay } from '@dnd-kit/core';
 import { motion } from 'framer-motion';
-import { Plus, Settings, Users, LogOut, Share2, Link2, MessageCircle, Mail } from 'lucide-react';
+import { Plus, Settings, Users, LogOut, Share2, Link2, MessageCircle, Mail, ArrowLeft } from 'lucide-react';
 import { account, databases, COLLECTIONS, DATABASE_ID, generateId } from '@/lib/appwrite';
 import { useBoardStore, List, Card, Board as BoardModel } from '@/store/boardStore';
 import ListComponent from './List';
@@ -11,6 +12,7 @@ import CardComponent from './Card';
 import CreateBoardModal from './CreateBoardModal';
 
 export default function Board({ boardId }: { boardId: string }) {
+  const router = useRouter();
   const { currentUser, currentBoard, setCurrentBoard, setUser, addListToCurrentBoard, removeListFromCurrentBoard, addCardToCurrentBoard, removeCardFromCurrentBoard } = useBoardStore();
   const [showCreateBoard, setShowCreateBoard] = useState(false);
   const [activeCard, setActiveCard] = useState<Card | null>(null);
@@ -218,38 +220,47 @@ Görüşmek üzere!`);
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+    <div className="min-h-screen bg-[#070707] text-white">
       {/* Header */}
-      <div className="bg-white border-b border-gray-200 px-4 py-4 sm:px-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="border-b border-white/10 bg-[#0d0d0d]/95 px-4 py-4 sm:px-6 shadow-[0_10px_30px_rgba(0,0,0,0.4)] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div className="flex flex-col gap-3 relative w-full sm:w-auto">
-          <button
-            onClick={() => setShareMenuOpen((prev) => !prev)}
-            className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium rounded-lg transition border border-gray-300 text-gray-700 hover:bg-gray-100 w-fit"
-            title="Paylaşım seçeneklerini aç"
-          >
-            <Share2 className="w-4 h-4" />
-            Paylaş
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => router.push('/')}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+            >
+              <ArrowLeft className="w-4 h-4" />
+              Tahtalara dön
+            </button>
+            <button
+              onClick={() => setShareMenuOpen((prev) => !prev)}
+              className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-1.5 text-sm font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+              title="Paylaşım seçeneklerini aç"
+            >
+              <Share2 className="w-4 h-4" />
+              Paylaş
+            </button>
+          </div>
 
           {shareMenuOpen && (
-            <div className="absolute top-12 left-0 w-full sm:w-56 rounded-2xl border border-gray-200 bg-white shadow-xl z-20 overflow-hidden">
+            <div className="absolute top-12 left-0 z-20 w-full overflow-hidden rounded-2xl border border-white/10 bg-[#151515] shadow-[0_18px_45px_rgba(0,0,0,0.55)] sm:w-56">
               <button
                 onClick={handleCopyInvite}
-                className="w-full flex items-center gap-2 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+                className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10"
               >
                 <Link2 className="w-4 h-4" />
                 <span>{copiedInvite ? 'Bağlantı kopyalandı' : 'Bağlantıyı kopyala'}</span>
               </button>
               <button
                 onClick={handleShareWhatsApp}
-                className="w-full flex items-center gap-2 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+                className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10"
               >
                 <MessageCircle className="w-4 h-4 text-[#25D366]" />
                 <span>WhatsApp ile gönder</span>
               </button>
               <button
                 onClick={handleShareEmail}
-                className="w-full flex items-center gap-2 px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+                className="flex w-full items-center gap-2 px-4 py-3 text-sm font-medium text-white/80 transition hover:bg-white/10"
               >
                 <Mail className="w-4 h-4 text-[#f97316]" />
                 <span>E-posta gönder</span>
@@ -258,24 +269,24 @@ Görüşmek üzere!`);
           )}
 
           <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-4">
-            <h1 className="text-2xl font-bold text-gray-800 leading-tight break-words">{currentBoard.name}</h1>
-            <div className="flex items-center gap-2 text-gray-600 text-sm">
+            <h1 className="break-words text-2xl font-bold text-white leading-tight">{currentBoard.name}</h1>
+            <div className="flex items-center gap-2 text-sm text-white/70">
               <Users className="w-4 h-4" />
               <span>{currentBoard.members?.length || 1} üye</span>
             </div>
           </div>
         </div>
         
-        <div className="flex flex-wrap items-center gap-3 w-full sm:w-auto sm:justify-end">
+        <div className="flex w-full flex-wrap items-center gap-3 sm:w-auto sm:justify-end">
           <HeaderCreateListButton boardId={boardId} onRefresh={fetchBoard} addListToCurrentBoard={addListToCurrentBoard} />
           
-          <div className="flex items-center gap-2 px-3 py-1.5 bg-gray-100 rounded-full text-sm text-gray-700 font-medium">
+          <div className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-sm font-medium text-white/80">
             <span>{currentUser?.name}</span>
           </div>
           
           <button
             onClick={handleLogout}
-            className="p-2 text-gray-600 hover:bg-gray-100 rounded-full transition"
+            className="rounded-full p-2 text-white/70 transition hover:bg-white/15"
             title="Çıkış Yap"
           >
             <LogOut className="w-5 h-5" />
@@ -284,15 +295,15 @@ Görüşmek üzere!`);
       </div>
 
       {/* Board Content */}
-      <div className="px-3 sm:px-6 py-4 sm:py-6 overflow-x-auto">
+      <div className="overflow-x-auto px-3 py-6 sm:px-6">
         <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
-          <div className="flex gap-3 sm:gap-4 pb-4">
+          <div className="flex gap-4 pb-4">
             {currentBoard.lists?.map((list: List, index: number) => (
               <ListComponent key={list.$id} list={list} index={index} boardId={boardId} onRefresh={fetchBoard} removeListFromCurrentBoard={removeListFromCurrentBoard} addCardToCurrentBoard={addCardToCurrentBoard} removeCardFromCurrentBoard={removeCardFromCurrentBoard} />
             ))}
             
             {/* Add List Button */}
-            <div className="min-w-[240px] sm:min-w-[280px] h-fit">
+            <div className="h-fit min-w-[260px] sm:min-w-[280px]">
               <CreateListButton boardId={boardId} onRefresh={fetchBoard} addListToCurrentBoard={addListToCurrentBoard} />
             </div>
           </div>
@@ -352,32 +363,32 @@ function HeaderCreateListButton({ boardId, onRefresh, addListToCurrentBoard }: {
   };
 
   if (isCreating) {
-    return (
-      <div className="relative">
-        <input
-          type="text"
-          value={listTitle}
-          onChange={(e) => setListTitle(e.target.value)}
-          onBlur={createList}
-          onKeyPress={(e) => e.key === 'Enter' && createList()}
-          autoFocus
-          placeholder="Liste başlığı..."
-          className="px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c3c3c] focus:border-transparent outline-none text-sm w-full sm:w-48"
-        />
-      </div>
-    );
-  }
-
-  return (
-    <button
-      onClick={() => setIsCreating(true)}
-      className="flex items-center justify-center gap-2 px-4 py-2 bg-[#3c3c3c] hover:bg-[#4a4a4a] text-white rounded-lg transition text-sm font-medium w-full sm:w-auto"
-    >
-      <Plus className="w-4 h-4" />
-      Yeni Liste Ekle
-    </button>
-  );
-}
+     return (
+       <div className="relative">
+         <input
+           type="text"
+           value={listTitle}
+           onChange={(e) => setListTitle(e.target.value)}
+           onBlur={createList}
+           onKeyPress={(e) => e.key === 'Enter' && createList()}
+           autoFocus
+           placeholder="Liste başlığı..."
+           className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/30 sm:w-48"
+         />
+       </div>
+     );
+   }
+ 
+   return (
+     <button
+       onClick={() => setIsCreating(true)}
+       className="flex w-full items-center justify-center gap-2 rounded-lg bg-white/15 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/25 sm:w-auto"
+     >
+       <Plus className="w-4 h-4" />
+       Yeni Liste Ekle
+     </button>
+   );
+ }
 
 function CreateListButton({ boardId, onRefresh, addListToCurrentBoard }: { boardId: string; onRefresh: () => void; addListToCurrentBoard: (list: List) => void }) {
   const [isCreating, setIsCreating] = useState(false);
@@ -416,7 +427,7 @@ function CreateListButton({ boardId, onRefresh, addListToCurrentBoard }: { board
 
   if (isCreating) {
     return (
-      <div className="bg-white rounded-2xl p-4 shadow-sm border border-gray-200 min-w-[280px]">
+      <div className="rounded-2xl border border-white/10 bg-white/5 p-4 shadow-[0_18px_45px_rgba(0,0,0,0.45)]">
         <input
           type="text"
           value={listTitle}
@@ -425,7 +436,7 @@ function CreateListButton({ boardId, onRefresh, addListToCurrentBoard }: { board
           onKeyPress={(e) => e.key === 'Enter' && createList()}
           autoFocus
           placeholder="Liste başlığı..."
-          className="w-full px-3 py-2 border border-gray-200 rounded-xl focus:ring-2 focus:ring-[#3c3c3c] focus:border-transparent outline-none text-sm"
+          className="w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-white focus:outline-none focus:ring-2 focus:ring-white/30"
         />
       </div>
     );
@@ -434,7 +445,7 @@ function CreateListButton({ boardId, onRefresh, addListToCurrentBoard }: { board
   return (
     <button
       onClick={() => setIsCreating(true)}
-      className="bg-white border-2 border-dashed border-gray-300 hover:border-[#3c3c3c] rounded-2xl px-4 py-3 min-w-[240px] sm:min-w-[280px] text-left text-gray-600 font-medium transition hover:bg-gray-50"
+      className="min-w-[260px] sm:min-w-[280px] rounded-2xl border-2 border-dashed border-white/20 px-4 py-3 text-left text-white/60 transition hover:border-white/40 hover:bg-white/5"
     >
       + Yeni Liste
     </button>
