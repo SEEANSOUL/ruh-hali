@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { DndContext, DragEndEvent, DragStartEvent, DragOverlay } from '@dnd-kit/core';
+import { DndContext, DragEndEvent, DragStartEvent, DragOverlay, PointerSensor, useSensor, useSensors } from '@dnd-kit/core';
 import { motion } from 'framer-motion';
 import { Plus, Settings, Users, LogOut, Share2, Link2, MessageCircle, Mail, ArrowLeft } from 'lucide-react';
 import { account, databases, COLLECTIONS, DATABASE_ID, generateId } from '@/lib/appwrite';
@@ -18,6 +18,13 @@ export default function Board({ boardId }: { boardId: string }) {
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
   const [shareMenuOpen, setShareMenuOpen] = useState(false);
+  const sensors = useSensors(
+    useSensor(PointerSensor, {
+      activationConstraint: {
+        distance: 8,
+      },
+    })
+  );
 
   useEffect(() => {
     fetchBoard();
@@ -296,7 +303,7 @@ Görüşmek üzere!`);
 
       {/* Board Content */}
       <div className="overflow-x-auto px-3 py-6 sm:px-6">
-        <DndContext onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
+        <DndContext sensors={sensors} onDragStart={handleDragStart} onDragEnd={handleDragEnd}>
           <div className="flex gap-4 pb-4">
             {currentBoard.lists?.map((list: List, index: number) => (
               <ListComponent key={list.$id} list={list} index={index} boardId={boardId} onRefresh={fetchBoard} removeListFromCurrentBoard={removeListFromCurrentBoard} addCardToCurrentBoard={addCardToCurrentBoard} removeCardFromCurrentBoard={removeCardFromCurrentBoard} />

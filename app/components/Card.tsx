@@ -12,9 +12,10 @@ interface CardComponentProps {
   index: number;
   onUpdate?: (cardId: string, updates: Partial<Card>) => void;
   onDelete?: (cardId: string) => void;
+  onMove?: (card: Card, targetListId: string) => Promise<void>;
 }
 
-export default function CardComponent({ card, index, onUpdate, onDelete }: CardComponentProps) {
+export default function CardComponent({ card, index, onUpdate, onDelete, onMove }: CardComponentProps) {
   const [showModal, setShowModal] = useState(false);
   const [isInlineEditing, setIsInlineEditing] = useState(false);
   const [inlineTitle, setInlineTitle] = useState(card.title);
@@ -206,6 +207,7 @@ export default function CardComponent({ card, index, onUpdate, onDelete }: CardC
           onClose={() => setShowModal(false)}
           onUpdate={onUpdate}
           onDelete={onDelete}
+          onMove={onMove}
         />
       )}
     </>

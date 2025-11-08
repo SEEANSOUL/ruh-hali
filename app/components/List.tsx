@@ -108,6 +108,11 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
     }
   };
 
+  const cancelCreateCard = () => {
+    setIsCreatingCard(false);
+    setCardTitle('');
+  };
+
   const deleteList = async () => {
     if (removeListFromCurrentBoard) {
       removeListFromCurrentBoard(list.$id);
@@ -126,6 +131,7 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
       const updateData: any = {};
       if (updates.title !== undefined) updateData.title = updates.title;
       if (updates.description !== undefined) updateData.description = updates.description;
+      if (updates.listId !== undefined) updateData.listId = updates.listId;
 
       await databases.updateDocument(DATABASE_ID, COLLECTIONS.CARDS, cardId, updateData);
       onRefresh();
@@ -143,6 +149,27 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
       await databases.deleteDocument(DATABASE_ID, COLLECTIONS.CARDS, cardId);
     } catch (error) {
       console.error('Error deleting card:', error);
+      onRefresh();
+    }
+  };
+
+  const moveCard = async (card: Card, targetListId: string) => {
+    if (card.listId === targetListId) return;
+
+    if (removeCardFromCurrentBoard) {
+      removeCardFromCurrentBoard(card.listId, card.$id);
+    }
+
+    if (addCardToCurrentBoard) {
+      addCardToCurrentBoard(targetListId, { ...card, listId: targetListId });
+    }
+
+    try {
+      await databases.updateDocument(DATABASE_ID, COLLECTIONS.CARDS, card.$id, {
+        listId: targetListId,
+      });
+    } catch (error) {
+      console.error('Error moving card:', error);
       onRefresh();
     }
   };
@@ -184,22 +211,36 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
             index={cardIndex}
             onUpdate={updateCard}
             onDelete={deleteCard}
+            onMove={moveCard}
           />
         ))}
       </div>
 
       {isCreatingCard ? (
-        <div className="mt-4 relative z-10">
+        <div className="mt-4 relative z-10 space-y-3">
           <input
             type="text"
             value={cardTitle}
             onChange={(e) => setCardTitle(e.target.value)}
-            onBlur={createCard}
             onKeyPress={(e) => e.key === 'Enter' && createCard()}
             autoFocus
             placeholder="Kart başlığı..."
             className={`w-full px-4 py-2.5 rounded-2xl text-sm transition focus:outline-none ${theme.input}`}
           />
+          <div className="flex items-center gap-2">
+            <button
+              onClick={createCard}
+              className="rounded-xl bg-white/15 px-4 py-2 text-sm font-semibold text-white transition hover:bg-white/25"
+            >
+              Kaydet
+            </button>
+            <button
+              onClick={cancelCreateCard}
+              className="rounded-xl px-4 py-2 text-sm font-medium text-white/50 transition hover:bg-white/10 hover:text-white"
+            >
+              İptal
+            </button>
+          </div>
         </div>
       ) : (
         <button
