@@ -36,6 +36,9 @@ export interface Card {
   labels: Label[];
   checklists: ChecklistItem[];
   assignedUsers: string[];
+  creatorName?: string;
+  createdBy?: string;
+  createdByName?: string;
   comments?: Comment[];
   attachments?: string[];
   createdAt: string;

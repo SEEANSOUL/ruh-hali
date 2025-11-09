@@ -10,12 +10,22 @@ import CardModal from './CardModal';
 interface CardComponentProps {
   card: Card;
   index: number;
+  isCompletedList?: boolean;
+  isCancelledList?: boolean;
   onUpdate?: (cardId: string, updates: Partial<Card>) => void;
   onDelete?: (cardId: string) => void;
   onMove?: (card: Card, targetListId: string) => Promise<void>;
 }
 
-export default function CardComponent({ card, index, onUpdate, onDelete, onMove }: CardComponentProps) {
+export default function CardComponent({
+  card,
+  index,
+  isCompletedList = false,
+  isCancelledList = false,
+  onUpdate,
+  onDelete,
+  onMove,
+}: CardComponentProps) {
   const [showModal, setShowModal] = useState(false);
   const [isInlineEditing, setIsInlineEditing] = useState(false);
   const [inlineTitle, setInlineTitle] = useState(card.title);
@@ -29,7 +39,12 @@ export default function CardComponent({ card, index, onUpdate, onDelete, onMove 
   const checklists = Array.isArray(card.checklists) ? card.checklists : [];
   const completedChecklists = checklists.filter((item) => item.completed).length || 0;
   const totalChecklists = checklists.length || 0;
-  const creator = card.assignedUsers && card.assignedUsers.length > 0 ? card.assignedUsers[0] : null;
+
+  const creatorName =
+    card.creatorName ||
+    card.createdByName ||
+    card.createdBy ||
+    (Array.isArray(card.assignedUsers) && card.assignedUsers.length > 0 ? card.assignedUsers[0] : null);
 
   const style = transform ? {
     transform: `translate3d(${transform.x}px, ${transform.y}px, 0)`,
@@ -65,7 +80,13 @@ export default function CardComponent({ card, index, onUpdate, onDelete, onMove 
         style={style}
         {...attributes}
         {...listeners}
-        className={`relative rounded-2xl border border-white/10 bg-[#1a1a1a]/95 p-4 text-white/80 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all ${isDragging ? 'shadow-lg opacity-50 rotate-2' : 'hover:shadow-[0_18px_40px_rgba(0,0,0,0.55)]'}`}
+        className={`relative rounded-2xl border p-4 pt-6 shadow-[0_12px_32px_rgba(0,0,0,0.45)] transition-all ${
+          isCompletedList
+            ? 'border-emerald-400/40 bg-emerald-600/20 text-emerald-50'
+            : isCancelledList
+            ? 'border-rose-500/40 bg-rose-600/20 text-rose-50'
+            : 'border-white/10 bg-[#1a1a1a]/95 text-white/80'
+        } ${isDragging ? 'shadow-lg opacity-50 rotate-2' : 'hover:shadow-[0_18px_40px_rgba(0,0,0,0.55)]'}`}
       >
         {/* Drag Handle Icon */}
         <div 
@@ -76,9 +97,24 @@ export default function CardComponent({ card, index, onUpdate, onDelete, onMove 
           <GripVertical className="w-5 h-5 text-white/40" />
         </div>
         
+        {creatorName && (
+          <div
+            className={`absolute top-3 right-3 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${
+              isCompletedList
+                ? 'bg-emerald-500/30 text-emerald-50'
+                : isCancelledList
+                ? 'bg-rose-500/30 text-rose-50'
+                : 'bg-white/10 text-white/60'
+            }`}
+          >
+            <User className="h-3 w-3" />
+            {creatorName}
+          </div>
+        )}
+
         {/* Content layer */}
         <div 
-          className="pl-8 relative"
+          className="relative pl-8"
           onDoubleClick={(e) => {
             e.stopPropagation();
             setShowModal(true);
@@ -134,13 +170,13 @@ export default function CardComponent({ card, index, onUpdate, onDelete, onMove 
               {/* Title with Actions */}
               <div className="mb-2 flex items-start justify-between gap-2">
                 <div className="flex-1">
-                  <h4 className="font-medium text-white">{card.title}</h4>
-                  {creator && (
-                    <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-white/60">
-                      <User className="h-3 w-3" />
-                      {creator}
-                    </span>
-                  )}
+                  <h4
+                    className={`font-medium ${
+                      isCompletedList || isCancelledList ? 'text-white' : 'text-white'
+                    }`}
+                  >
+                    {card.title}
+                  </h4>
                 </div>
                 {!isDragging && (
                   <div className="flex items-center gap-1">
@@ -170,13 +206,33 @@ export default function CardComponent({ card, index, onUpdate, onDelete, onMove 
 
               {/* Description Preview */}
               {card.description && (
-                <p className="mb-2 line-clamp-2 text-sm text-white/60">{card.description}</p>
+                <p
+                  className={`mb-2 line-clamp-2 text-sm ${
+                    isCompletedList ? 'text-emerald-100/80' : 'text-white/60'
+                  } ${
+                    isCancelledList ? 'text-rose-100/80' : ''
+                  }`}
+                >
+                  {card.description}
+                </p>
               )}
 
               {/* Metadata */}
-              <div className="flex items-center gap-3 text-xs text-white/50">
+              <div
+                className={`flex items-center gap-3 text-xs ${
+                  isCompletedList
+                    ? 'text-emerald-100/70'
+                    : isCancelledList
+                    ? 'text-rose-100/80'
+                    : 'text-white/50'
+                }`}
+              >
                 {dueDate && (
-                  <div className={`flex items-center gap-1 ${isOverdue ? 'text-red-300 font-semibold' : ''}`}>
+                  <div
+                    className={`flex items-center gap-1 ${
+                      isOverdue ? 'text-red-300 font-semibold' : ''
+                    }`}
+                  >
                     <Calendar className="h-3 w-3" />
                     <span>{format(dueDate, 'dd MMM')}</span>
                   </div>

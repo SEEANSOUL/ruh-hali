@@ -5,12 +5,14 @@ import { useDroppable } from '@dnd-kit/core';
 import { motion } from 'framer-motion';
 import { MoreVertical, Plus, Trash2 } from 'lucide-react';
 import { databases, COLLECTIONS, DATABASE_ID, generateId } from '@/lib/appwrite';
-import { List, Card } from '@/store/boardStore';
+import { List, Card, useBoardStore } from '@/store/boardStore';
 import CardComponent from './Card';
 
 export default function ListComponent({ list, index, boardId, onRefresh, removeListFromCurrentBoard, addCardToCurrentBoard, removeCardFromCurrentBoard }: { list: List; index: number; boardId?: string; onRefresh: () => void; removeListFromCurrentBoard?: (listId: string) => void; addCardToCurrentBoard?: (listId: string, card: Card) => void; removeCardFromCurrentBoard?: (listId: string, cardId: string) => void }) {
   const [isCreatingCard, setIsCreatingCard] = useState(false);
   const [cardTitle, setCardTitle] = useState('');
+
+  const { currentUser, currentBoard } = useBoardStore();
 
   const { setNodeRef, isOver } = useDroppable({
     id: list.$id,
@@ -63,14 +65,45 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
     return baseTheme;
   };
 
-  const theme = getListTheme();
-
   const translatedTitle = (() => {
     const normalized = list.title.trim().toLowerCase();
     if (normalized === 'to do' || normalized === 'todo') return 'Yapılacaklar';
     if (normalized === 'doing') return 'Yapılıyor';
     if (normalized === 'done') return 'Yapıldı';
+    if (normalized === 'cancelled' || normalized === 'canceled') return 'İptal';
     return list.title;
+  })();
+
+  const isCompletedList = (() => {
+    const normalized = list.title.trim().toLowerCase();
+    return normalized.includes('yapıldı') || normalized.includes('done') || normalized.includes('tamam');
+  })();
+
+  const isCancelledList = (() => {
+    const normalized = list.title.trim().toLowerCase();
+    return (
+      normalized.includes('iptal') ||
+      normalized.includes('cancel') ||
+      normalized.includes('durdur') ||
+      translatedTitle.toLowerCase().includes('iptal')
+    );
+  })();
+
+  const isDoneListTitle = (title: string) => {
+    const normalized = title.trim().toLowerCase();
+    return (
+      normalized.includes('yapıldı') ||
+      normalized.includes('done') ||
+      normalized.includes('tamam')
+    );
+  };
+
+  const theme = getListTheme();
+
+  const badgeClasses = (() => {
+    if (isCancelledList) return 'bg-rose-500/20 text-rose-100';
+    if (isCompletedList) return 'bg-emerald-500/15 text-emerald-100';
+    return theme.badge;
   })();
 
   const createCard = async () => {
@@ -126,6 +159,28 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
     }
   };
 
+  const sendCompletionAlert = async (cardTitle: string, targetListTitle: string) => {
+    const boardIdForMessage = boardId || list.boardId || currentBoard?.$id;
+    if (!boardIdForMessage || !DATABASE_ID || !COLLECTIONS.MESSAGES) return;
+
+    try {
+      await databases.createDocument(
+        DATABASE_ID,
+        COLLECTIONS.MESSAGES,
+        generateId(),
+        {
+          boardId: boardIdForMessage,
+          senderId: currentUser?.$id || 'system',
+          senderName: currentUser?.name || 'Sistem',
+          text: `${currentUser?.name || 'Bir üye'} "${cardTitle}" kartını "${targetListTitle}" listesine taşıdı. 🎉`,
+          createdAt: new Date().toISOString(),
+        }
+      );
+    } catch (error) {
+      console.error('Completion alert error:', error);
+    }
+  };
+
   const updateCard = async (cardId: string, updates: Partial<Card>) => {
     try {
       const updateData: any = {};
@@ -156,6 +211,26 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
   const moveCard = async (card: Card, targetListId: string) => {
     if (card.listId === targetListId) return;
 
+    let targetListTitle =
+      currentBoard?.lists.find((l) => l.$id === targetListId)?.title;
+
+    if (!targetListTitle) {
+      try {
+        const targetListDoc: any = await databases.getDocument(
+          DATABASE_ID,
+          COLLECTIONS.LISTS,
+          targetListId
+        );
+        targetListTitle = targetListDoc?.title;
+      } catch (error) {
+        console.error('Target list fetch error:', error);
+      }
+    }
+
+    const shouldNotifyCompletion = !!(
+      targetListTitle && isDoneListTitle(targetListTitle)
+    );
+
     if (removeCardFromCurrentBoard) {
       removeCardFromCurrentBoard(card.listId, card.$id);
     }
@@ -168,6 +243,10 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
       await databases.updateDocument(DATABASE_ID, COLLECTIONS.CARDS, card.$id, {
         listId: targetListId,
       });
+
+      if (shouldNotifyCompletion && targetListTitle) {
+        await sendCompletionAlert(card.title, targetListTitle);
+      }
     } catch (error) {
       console.error('Error moving card:', error);
       onRefresh();
@@ -187,7 +266,7 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
           <div className="flex items-center gap-2">
             <span className={`w-2.5 h-2.5 rounded-full ${theme.accentDot}`} aria-hidden />
             <h3 className={`text-lg font-semibold tracking-tight ${theme.title}`}>{translatedTitle}</h3>
-            <span className={`inline-flex items-center gap-2 rounded-full px-2 py-0.5 text-[11px] font-medium leading-tight ${theme.badge}`}>
+            <span className={`inline-flex items-center gap-2 rounded-full px-2 py-0.5 text-[11px] font-medium leading-tight ${badgeClasses}`}>
               {list.cards?.length || 0}
             </span>
           </div>
@@ -209,6 +288,8 @@ export default function ListComponent({ list, index, boardId, onRefresh, removeL
             key={card.$id}
             card={card}
             index={cardIndex}
+            isCompletedList={isCompletedList}
+            isCancelledList={isCancelledList}
             onUpdate={updateCard}
             onDelete={deleteCard}
             onMove={moveCard}

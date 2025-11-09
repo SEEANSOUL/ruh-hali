@@ -15,6 +15,34 @@ import ChatWidget from './ChatWidget';
 export default function Board({ boardId }: { boardId: string }) {
   const router = useRouter();
   const { currentUser, currentBoard, setCurrentBoard, setUser, addListToCurrentBoard, removeListFromCurrentBoard, addCardToCurrentBoard, removeCardFromCurrentBoard } = useBoardStore();
+  const isDoneListTitle = (title: string) => {
+    const normalized = title.trim().toLowerCase();
+    return (
+      normalized.includes('yapıldı') ||
+      normalized.includes('done') ||
+      normalized.includes('tamam')
+    );
+  };
+
+  const sendCompletionAlert = async (cardTitle: string, listTitle: string) => {
+    if (!DATABASE_ID || !COLLECTIONS.MESSAGES) return;
+    try {
+      await databases.createDocument(
+        DATABASE_ID,
+        COLLECTIONS.MESSAGES,
+        generateId(),
+        {
+          boardId,
+          senderId: currentUser?.$id || 'system',
+          senderName: currentUser?.name || 'Sistem',
+          text: `${currentUser?.name || 'Bir üye'} "${cardTitle}" kartını "${listTitle}" listesine taşıdı. 🎉`,
+          createdAt: new Date().toISOString(),
+        }
+      );
+    } catch (error) {
+      console.error('Completion alert error:', error);
+    }
+  };
   const [showCreateBoard, setShowCreateBoard] = useState(false);
   const [activeCard, setActiveCard] = useState<Card | null>(null);
   const [copiedInvite, setCopiedInvite] = useState(false);
@@ -96,6 +124,20 @@ export default function Board({ boardId }: { boardId: string }) {
     const cardId = active.id as string;
     const newListId = over.id as string;
 
+    const movedCard = currentBoard?.lists
+      .flatMap((list) => list.cards)
+      .find((c) => c.$id === cardId);
+    const targetList = currentBoard?.lists.find((list) => list.$id === newListId);
+    const originList = currentBoard?.lists.find((list) => list.cards.some((c) => c.$id === cardId));
+    const shouldNotifyCompletion =
+      !!(
+        movedCard &&
+        targetList &&
+        originList &&
+        originList.$id !== targetList.$id &&
+        isDoneListTitle(targetList.title)
+      );
+
     // Optimistic UI update - update state immediately
     if (currentBoard) {
       const updatedLists = currentBoard.lists.map(list => {
@@ -129,6 +171,10 @@ export default function Board({ boardId }: { boardId: string }) {
         cardId,
         { listId: newListId }
       );
+
+      if (shouldNotifyCompletion && movedCard && targetList) {
+        await sendCompletionAlert(movedCard.title, targetList.title);
+      }
     } catch (error) {
       console.error('Error updating card:', error);
       // Revert on error

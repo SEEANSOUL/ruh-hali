@@ -2,7 +2,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { MessageCircle, Send, X } from 'lucide-react'
+import { Copy, MessageCircle, MonitorUp, PhoneOff, Send, Video, X } from 'lucide-react'
 import client, {
   COLLECTIONS,
   DATABASE_ID,
@@ -46,11 +46,23 @@ export default function ChatWidget({ boardId }: ChatWidgetProps) {
   const [error, setError] = useState<string | null>(null)
   const [isSending, setIsSending] = useState(false)
   const messagesEndRef = useRef<HTMLDivElement | null>(null)
+  const [isCallActive, setIsCallActive] = useState(false)
+  const [isCallModalOpen, setIsCallModalOpen] = useState(false)
+  const [copySuccess, setCopySuccess] = useState(false)
 
   const isMember = useMemo(() => {
     if (!currentBoard || !currentUser) return false
     return currentBoard.members?.includes(currentUser.$id)
   }, [currentBoard, currentUser])
+
+  const meetingRoom = useMemo(() => {
+    if (!boardId) return 'Palalorelo-Meeting'
+    return `Palalorelo-Board-${boardId}`
+  }, [boardId])
+
+  const meetingUrl = useMemo(() => {
+    return `https://meet.jit.si/${meetingRoom}#config.prejoinPageEnabled=false&config.startWithAudioMuted=false&config.startWithVideoMuted=false`
+  }, [meetingRoom])
 
   useEffect(() => {
     if (!boardId || !DATABASE_ID || !COLLECTIONS.MESSAGES) return
@@ -130,6 +142,12 @@ export default function ChatWidget({ boardId }: ChatWidgetProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [messages, isOpen])
 
+  useEffect(() => {
+    if (!copySuccess) return
+    const timeout = setTimeout(() => setCopySuccess(false), 2000)
+    return () => clearTimeout(timeout)
+  }, [copySuccess])
+
   const handleSendMessage = async () => {
     const trimmed = inputValue.trim()
     if (!trimmed) return
@@ -189,6 +207,32 @@ export default function ChatWidget({ boardId }: ChatWidgetProps) {
     handleSendMessage()
   }
 
+  useEffect(() => {
+    if (!isCallModalOpen) {
+      setIsCallActive(false)
+      setCopySuccess(false)
+    }
+  }, [isCallModalOpen])
+
+  const handleStartCall = () => {
+    if (!isMember) return
+    setIsCallActive(true)
+  }
+
+  const handleEndCall = () => {
+    setIsCallActive(false)
+  }
+
+  const handleCopyLink = async () => {
+    try {
+      await navigator.clipboard.writeText(meetingUrl)
+      setCopySuccess(true)
+    } catch (error) {
+      console.error('Meeting link copy error:', error)
+      alert('Bağlantı kopyalanamadı. Tarayıcınızın kopyalama izinlerini kontrol edin.')
+    }
+  }
+
   const renderMessageBubble = (message: ChatMessage) => {
     const isSelf = message.senderId === currentUser?.$id
     return (
@@ -237,6 +281,16 @@ export default function ChatWidget({ boardId }: ChatWidgetProps) {
                 </p>
               </div>
             </div>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => setIsCallModalOpen(true)}
+                disabled={!isMember}
+                className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-3 py-1.5 text-xs font-semibold text-emerald-100 transition hover:bg-emerald-500/25 disabled:cursor-not-allowed disabled:opacity-50"
+                title={isMember ? 'Görüntülü görüşme başlat' : 'Sadece üyeler görüşme başlatabilir'}
+              >
+                <Video className="h-4 w-4" />
+                Görüntülü Arama
+              </button>
             <button
               onClick={() => setIsOpen(false)}
               className="rounded-full p-1 transition hover:bg-white/10"
@@ -244,6 +298,7 @@ export default function ChatWidget({ boardId }: ChatWidgetProps) {
             >
               <X className="h-4 w-4 text-white/70" />
             </button>
+            </div>
           </div>
 
           <div className="flex h-72 flex-col bg-gradient-to-br from-[#111111] via-[#101010] to-[#080808]">
@@ -305,6 +360,126 @@ export default function ChatWidget({ boardId }: ChatWidgetProps) {
             <span className="text-xs text-white/70">Üyelerle mesajlaşın</span>
           </div>
         </button>
+      )}
+
+      {isCallModalOpen && (
+        <div className="pointer-events-auto fixed inset-0 z-[60] flex items-center justify-center bg-black/75 p-4">
+          <div className="w-full max-w-3xl overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-[#121212] via-[#0f0f10] to-[#08080a] text-white shadow-[0_48px_120px_rgba(0,0,0,0.7)]">
+            <div className="flex items-center justify-between border-b border-white/10 bg-white/5 px-6 py-4">
+              <div>
+                <p className="text-sm font-semibold uppercase tracking-[0.2em] text-white/60">
+                  Takım Görüşmesi
+                </p>
+                <h3 className="text-2xl font-bold">{currentBoard?.name || 'Görüntülü Arama'}</h3>
+              </div>
+              <button
+                onClick={() => setIsCallModalOpen(false)}
+                className="rounded-full p-2 transition hover:bg-white/10"
+                aria-label="Görüntülü aramayı kapat"
+              >
+                <X className="h-5 w-5 text-white/80" />
+              </button>
+            </div>
+
+            <div className="grid gap-6 p-6 sm:grid-cols-[1.2fr,1fr]">
+              <div className="space-y-4">
+                {isCallActive ? (
+                  <div className="overflow-hidden rounded-3xl border border-white/10 bg-black/40 shadow-inner shadow-black/40">
+                    <iframe
+                      key={meetingRoom}
+                      src={meetingUrl}
+                      allow="camera; microphone; fullscreen; display-capture"
+                      className="h-[360px] w-full rounded-3xl"
+                      referrerPolicy="no-referrer"
+                    />
+                  </div>
+                ) : (
+                  <div className="flex h-[360px] flex-col items-center justify-center gap-4 rounded-3xl border border-dashed border-emerald-400/30 bg-emerald-500/10 text-center">
+                    <div className="flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/30">
+                      <Video className="h-8 w-8 text-emerald-100" />
+                    </div>
+                    <div className="space-y-2 px-6">
+                      <h4 className="text-lg font-semibold text-emerald-100">
+                        Hazırsanız görüşmeyi başlatın
+                      </h4>
+                      <p className="text-sm text-emerald-100/70">
+                        Bağlantıyı ekip arkadaşlarınızla paylaşabilir veya hemen yeni bir toplantı başlatabilirsiniz.
+                      </p>
+                    </div>
+                    <button
+                      onClick={handleStartCall}
+                      disabled={!isMember}
+                      className="inline-flex items-center gap-2 rounded-full bg-emerald-500/80 px-6 py-2 text-sm font-semibold text-white transition hover:bg-emerald-400 disabled:cursor-not-allowed disabled:opacity-60"
+                    >
+                      <Video className="h-4 w-4" />
+                      Görüşmeyi Başlat
+                    </button>
+                  </div>
+                )}
+                {isCallActive && (
+                  <div className="flex flex-wrap gap-3">
+                    <button
+                      onClick={handleEndCall}
+                      className="inline-flex items-center gap-2 rounded-full border border-red-400/30 bg-red-500/10 px-4 py-2 text-sm font-semibold text-red-200 transition hover:bg-red-500/20"
+                    >
+                      <PhoneOff className="h-4 w-4" />
+                      Görüşmeyi Bitir
+                    </button>
+                    <a
+                      href={meetingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-medium text-white/80 transition hover:border-white/25 hover:text-white"
+                    >
+                      <MonitorUp className="h-4 w-4" />
+                      Yeni Sekmede Aç
+                    </a>
+                  </div>
+                )}
+              </div>
+
+              <div className="flex flex-col justify-between gap-6 rounded-3xl border border-white/10 bg-black/30 p-5">
+                <div className="space-y-4">
+                  <div>
+                    <h4 className="text-sm font-semibold uppercase tracking-[0.24em] text-white/60">
+                      Toplantı Bağlantısı
+                    </h4>
+                    <p className="mt-1 text-xs text-white/50">
+                      Bu toplantıya katılmak isteyen herkesle paylaşabilirsiniz. Bağlantı board ID’nize göre benzersizdir.
+                    </p>
+                  </div>
+                  <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-white/70">
+                    <p className="break-all">{meetingUrl}</p>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={handleCopyLink}
+                      className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-medium text-white/80 transition hover:border-white/25 hover:text-white"
+                    >
+                      <Copy className="h-4 w-4" />
+                      {copySuccess ? 'Bağlantı kopyalandı' : 'Bağlantıyı kopyala'}
+                    </button>
+                    <a
+                      href={meetingUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="inline-flex items-center gap-2 rounded-full border border-emerald-400/30 bg-emerald-500/15 px-4 py-2 text-sm font-semibold text-emerald-100 transition hover:bg-emerald-500/25"
+                    >
+                      <MonitorUp className="h-4 w-4" />
+                      Yeni Sekmede Katıl
+                    </a>
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 text-xs text-white/60">
+                  <p className="font-semibold text-white/70">İpucu:</p>
+                  <p className="mt-2">
+                    Takım üyeleri bu bağlantıyı kaydedip ileride tekrar kullanabilir. Jitsi Meet arka planda herhangi bir kayıt tutmaz, güvenle paylaşabilirsiniz.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
       )}
     </div>
   )
