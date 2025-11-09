@@ -117,22 +117,22 @@ export default function BoardsList() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 p-8">
+    <div className="min-h-screen bg-[#070707] p-8 text-white">
       {/* Header */}
       <div className="max-w-6xl mx-auto mb-8">
         <div className="flex items-center justify-between">
           <div className="flex flex-col gap-1">
-            <h1 className="text-5xl font-bold bg-gradient-to-r from-gray-800 to-gray-600 bg-clip-text text-transparent mb-2">Palalorelo</h1>
-            <p className="text-gray-600">Görevlerinizi organize edin</p>
+            <h1 className="mb-2 text-5xl font-bold text-white">Palalorelo</h1>
+            <p className="text-white/60">Görevlerinizi organize edin</p>
           </div>
           
           <div className="flex items-center gap-3">
-            <div className="bg-white px-4 py-2 rounded-full shadow-sm border border-gray-200">
-              <span className="text-gray-700 font-medium text-sm">{currentUser?.name}</span>
+            <div className="rounded-full border border-white/10 bg-[#111111] px-4 py-2 shadow-[0_12px_32px_rgba(0,0,0,0.45)]">
+              <span className="text-sm font-medium text-white/80">{currentUser?.name}</span>
             </div>
             <button
               onClick={handleLogout}
-              className="bg-white px-4 py-2 rounded-full shadow-sm border border-gray-200 text-gray-700 hover:bg-gray-50 transition text-sm font-medium"
+              className="rounded-full border border-white/10 bg-white/10 px-4 py-2 text-sm font-medium text-white/80 transition hover:bg-white/20 hover:text-white"
             >
               Çıkış
             </button>
@@ -142,7 +142,7 @@ export default function BoardsList() {
 
       {/* Boards Grid */}
       <div className="max-w-6xl mx-auto">
-        <h2 className="text-2xl font-bold text-gray-800 mb-6">Tahtalarım</h2>
+        <h2 className="mb-6 text-2xl font-bold text-white">Tahtalarım</h2>
         
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {/* Create Board Card */}
@@ -150,10 +150,10 @@ export default function BoardsList() {
             whileHover={{ scale: 1.02 }}
             whileTap={{ scale: 0.98 }}
             onClick={() => setShowCreateBoard(true)}
-            className="bg-white border-2 border-dashed border-gray-300 rounded-2xl p-8 text-center hover:border-[#3c3c3c] hover:bg-gray-50 transition group"
+            className="rounded-2xl border-2 border-dashed border-white/15 bg-[#0f0f0f] p-8 text-center transition hover:border-white/30 hover:bg-white/5 group"
           >
-            <Plus className="w-12 h-12 text-[#3c3c3c] mx-auto mb-3 group-hover:scale-110 transition" />
-            <p className="text-gray-700 font-semibold">Yeni Tahta Oluştur</p>
+            <Plus className="w-12 h-12 text-white mx-auto mb-3 transition group-hover:scale-110" />
+            <p className="font-semibold text-white/80">Yeni Tahta Oluştur</p>
           </motion.button>
 
           {/* Existing Boards */}
@@ -165,7 +165,7 @@ export default function BoardsList() {
               transition={{ delay: index * 0.1 }}
               whileHover={{ scale: 1.02 }}
               whileTap={{ scale: 0.98 }}
-              className="bg-white rounded-2xl p-6 shadow-sm border border-gray-200 hover:shadow-md transition relative group"
+              className="relative rounded-2xl border border-white/10 bg-[#0f0f0f] p-6 shadow-[0_20px_60px_rgba(0,0,0,0.45)] transition hover:border-white/20 hover:shadow-[0_28px_80px_rgba(0,0,0,0.55)] group"
             >
               <div className="absolute top-2 right-2 z-10">
                 <button
@@ -173,10 +173,10 @@ export default function BoardsList() {
                     e.stopPropagation();
                     handleDeleteBoard(board.$id);
                   }}
-                  className="p-2 hover:bg-red-50 rounded-lg transition opacity-0 group-hover:opacity-100"
+                  className="rounded-lg p-2 opacity-0 transition hover:bg-red-500/15 group-hover:opacity-100"
                   title="Tahtayı Sil"
                 >
-                  <Trash2 className="w-4 h-4 text-red-600" />
+                  <Trash2 className="w-4 h-4 text-red-300" />
                 </button>
               </div>
               
@@ -185,20 +185,20 @@ export default function BoardsList() {
                 onClick={() => window.location.href = `/board/${board.$id}`}
               >
                 <div className="flex items-start gap-3 mb-4">
-                  <div className="w-12 h-12 bg-[#3c3c3c] rounded-lg flex items-center justify-center">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-lg border border-white/10 bg-white/10">
                     <Kanban className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
-                    <h3 className="font-bold text-gray-800 mb-1">{board.name}</h3>
-                    <div className="flex items-center gap-2 text-sm text-gray-500">
+                    <h3 className="mb-1 font-bold text-white">{board.name}</h3>
+                    <div className="flex items-center gap-2 text-sm text-white/60">
                       <Calendar className="w-4 h-4" />
                       <span>{new Date(board.createdAt).toLocaleDateString('tr-TR')}</span>
                     </div>
                   </div>
                 </div>
                 
-                <div className="pt-4 border-t border-gray-100">
-                  <p className="text-sm text-gray-600">Açmak için tıklayın →</p>
+                <div className="border-t border-white/10 pt-4">
+                  <p className="text-sm text-white/60">Açmak için tıklayın →</p>
                 </div>
               </div>
             </motion.div>

@@ -91,19 +91,19 @@ export default function AuthForm() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#3c3c3c] p-4">
+    <div className="min-h-screen flex items-center justify-center bg-[#070707] p-4 text-white">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.5 }}
-        className="bg-white rounded-2xl shadow-2xl p-8 w-full max-w-md"
+        className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111111] p-8 shadow-[0_25px_80px_rgba(0,0,0,0.55)] backdrop-blur"
       >
         <div className="text-center mb-8">
           <motion.div
             initial={{ scale: 0 }}
             animate={{ scale: 1 }}
             transition={{ delay: 0.2, type: 'spring' }}
-            className="w-16 h-16 bg-[#3c3c3c] rounded-2xl mx-auto flex items-center justify-center mb-4"
+            className="w-16 h-16 rounded-2xl mx-auto mb-4 flex items-center justify-center border border-white/10 bg-[#141414]"
           >
             {isLogin ? (
               <LogIn className="w-8 h-8 text-white" />
@@ -111,10 +111,10 @@ export default function AuthForm() {
               <UserPlus className="w-8 h-8 text-white" />
             )}
           </motion.div>
-          <h2 className="text-3xl font-bold text-gray-800">
+          <h2 className="text-3xl font-bold text-white">
             {isLogin ? 'Giriş Yap' : 'Kayıt Ol'}
           </h2>
-          <p className="text-gray-600 mt-2">
+          <p className="text-white/60 mt-2">
             Palalorelo'ya hoş geldiniz
           </p>
         </div>
@@ -126,14 +126,14 @@ export default function AuthForm() {
               animate={{ opacity: 1, x: 0 }}
               transition={{ delay: 0.1 }}
             >
-              <label className="block text-sm font-medium text-gray-700 mb-1">
+              <label className="block text-sm font-medium text-white/70 mb-1">
                 Ad Soyad
               </label>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c3c3c] focus:border-transparent"
+                className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-white placeholder-white/40 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/30"
                 required
                 placeholder="John Doe"
               />
@@ -145,14 +145,14 @@ export default function AuthForm() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.2 }}
           >
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-white/70 mb-1">
               E-posta
             </label>
             <input
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-white placeholder-white/40 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/30"
               required
               placeholder="ornek@email.com"
             />
@@ -163,14 +163,14 @@ export default function AuthForm() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ delay: 0.3 }}
           >
-            <label className="block text-sm font-medium text-gray-700 mb-1">
+            <label className="block text-sm font-medium text-white/70 mb-1">
               Şifre
             </label>
             <input
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-transparent"
+              className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-white placeholder-white/40 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/30"
               required
               placeholder="••••••••"
             />
@@ -180,7 +180,7 @@ export default function AuthForm() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm"
+              className="text-sm rounded-lg border border-red-500/40 bg-red-500/10 p-3 text-red-200"
             >
               {error}
             </motion.div>
@@ -191,7 +191,7 @@ export default function AuthForm() {
             whileTap={{ scale: 0.98 }}
             type="submit"
             disabled={loading}
-            className="w-full bg-[#3c3c3c] text-white py-3 rounded-lg font-semibold shadow-lg hover:shadow-xl hover:bg-[#4a4a4a] transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+            className="flex w-full items-center justify-center rounded-lg bg-white/10 py-3 font-semibold text-white transition-all hover:bg-white/20 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
           >
             {loading ? (
               <>
@@ -215,7 +215,7 @@ export default function AuthForm() {
               setPassword('');
               setName('');
             }}
-            className="text-[#3c3c3c] hover:text-[#4a4a4a] font-medium"
+            className="font-medium text-white/70 transition hover:text-white"
           >
             {isLogin ? "Hesabınız yok mu? Kayıt olun" : "Zaten hesabınız var mı? Giriş yapın"}
           </button>

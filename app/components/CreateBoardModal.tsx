@@ -80,22 +80,22 @@ export default function CreateBoardModal({ onClose }: { onClose: () => void }) {
           initial={{ scale: 0.9, opacity: 0 }}
           animate={{ scale: 1, opacity: 1 }}
           exit={{ scale: 0.9, opacity: 0 }}
-          className="bg-white rounded-2xl p-6 w-full max-w-md"
+          className="w-full max-w-md rounded-2xl border border-white/10 bg-[#111111] p-6 text-white shadow-[0_30px_90px_rgba(0,0,0,0.6)] backdrop-blur"
           onClick={(e) => e.stopPropagation()}
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-2xl font-bold text-gray-800">Yeni Tahta Oluştur</h2>
+            <h2 className="text-2xl font-bold text-white">Yeni Tahta Oluştur</h2>
             <button
               onClick={onClose}
-              className="p-2 hover:bg-gray-100 rounded-lg transition"
+              className="rounded-lg p-2 transition hover:bg-white/10"
             >
-              <X className="w-5 h-5 text-gray-600" />
+              <X className="w-5 h-5 text-white/70" />
             </button>
           </div>
 
           <div className="space-y-4">
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-2">
+              <label className="mb-2 block text-sm font-medium text-white/70">
                 Tahta Adı
               </label>
               <input
@@ -104,7 +104,7 @@ export default function CreateBoardModal({ onClose }: { onClose: () => void }) {
                 onChange={(e) => setBoardName(e.target.value)}
                 onKeyPress={(e) => e.key === 'Enter' && createBoard()}
                 placeholder="Örn: Kişisel Projeler"
-                className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-[#3c3c3c]"
+                className="w-full rounded-lg border border-white/10 bg-black/30 px-4 py-2 text-white placeholder-white/40 focus:border-white/30 focus:outline-none focus:ring-2 focus:ring-white/30"
                 autoFocus
               />
             </div>
@@ -112,14 +112,14 @@ export default function CreateBoardModal({ onClose }: { onClose: () => void }) {
             <div className="flex gap-3">
               <button
                 onClick={onClose}
-                className="flex-1 px-4 py-2 border border-gray-300 rounded-lg hover:bg-gray-50 transition"
+                className="flex-1 rounded-lg border border-white/15 px-4 py-2 text-white/70 transition hover:bg-white/10"
               >
                 İptal
               </button>
               <button
                 onClick={createBoard}
                 disabled={loading || !boardName.trim()}
-                className="flex-1 px-4 py-2 bg-[#3c3c3c] text-white rounded-lg hover:shadow-lg hover:bg-[#4a4a4a] transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 rounded-lg bg-white/10 px-4 py-2 text-white transition hover:bg-white/20 hover:shadow-lg disabled:cursor-not-allowed disabled:opacity-50"
               >
                 {loading ? 'Oluşturuluyor...' : 'Oluştur'}
               </button>

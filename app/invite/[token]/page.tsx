@@ -160,12 +160,12 @@ export default function InvitePage({ params }: { params: { token: string } }) {
   };
 
   return (
-    <div className="min-h-screen bg-[#1e1e1e] flex items-center justify-center px-4">
+    <div className="min-h-screen bg-[#070707] flex items-center justify-center px-4 text-white">
       <div className="w-full max-w-md">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
-          className="rounded-3xl border border-white/10 bg-[#2b2b2b]/90 backdrop-blur-xl p-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.45)]"
+          className="rounded-3xl border border-white/10 bg-[#111111]/90 backdrop-blur-xl p-8 text-center shadow-[0_30px_80px_rgba(0,0,0,0.55)]"
         >
           {renderContent()}
         </motion.div>

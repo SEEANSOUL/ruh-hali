@@ -28,6 +28,7 @@ export const COLLECTIONS = {
   BOARDS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_BOARDS || 'boards',
   LISTS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_LISTS || 'lists',
   CARDS: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_CARDS || 'cards',
+  MESSAGES: process.env.NEXT_PUBLIC_APPWRITE_COLLECTION_MESSAGES || 'messages',
 };
 
 // Validate Database ID

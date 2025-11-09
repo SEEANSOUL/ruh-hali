@@ -10,6 +10,7 @@ import { useBoardStore, List, Card, Board as BoardModel } from '@/store/boardSto
 import ListComponent from './List';
 import CardComponent from './Card';
 import CreateBoardModal from './CreateBoardModal';
+import ChatWidget from './ChatWidget';
 
 export default function Board({ boardId }: { boardId: string }) {
   const router = useRouter();
@@ -217,10 +218,10 @@ Görüşmek üzere!`);
 
   if (!currentBoard) {
     return (
-      <div className="flex items-center justify-center min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
+      <div className="flex min-h-screen items-center justify-center bg-[#070707]">
         <div className="text-center">
-          <div className="w-12 h-12 border-4 border-[#3c3c3c] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-gray-600 font-medium">Yükleniyor...</p>
+          <div className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-white/20 border-t-transparent"></div>
+          <p className="font-medium text-white/70">Yükleniyor...</p>
         </div>
       </div>
     );
@@ -330,6 +331,7 @@ Görüşmek üzere!`);
       </div>
 
       {showCreateBoard && <CreateBoardModal onClose={() => setShowCreateBoard(false)} />}
+      <ChatWidget boardId={boardId} />
     </div>
   );
 }

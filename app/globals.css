@@ -4,13 +4,13 @@
 
 @layer base {
   body {
-    @apply bg-[#1e1e1e] antialiased;
+    @apply bg-[#070707] antialiased text-white;
   }
 }
 
 @layer base {
   * {
-    @apply border-gray-800;
+    @apply border-[#111111];
   }
 }
 

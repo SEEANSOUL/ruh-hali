@@ -109,6 +109,46 @@ npm run dev
 
 Uygulama [http://localhost:3000](http://localhost:3000) adresinde çalışacaktır.
 
+## 🐳 Docker ile Çalıştırma
+
+Uygulamayı konteyner içinde çalıştırmak için hazır bir `Dockerfile` ve `.dockerignore` dosyası bulunmaktadır.
+
+### 1. Docker Görüntüsü Oluşturun
+
+```bash
+docker build -t palalorelo .
+```
+
+### 2. Konteyneri Başlatın
+
+```bash
+docker run -p 3000:3000 --env-file .env.local palalorelo
+```
+
+> Not: `.env.local` dosyanızdaki Appwrite kimlik bilgilerini konteynere aktarmak için `--env-file` bayrağını kullanabilirsiniz veya gerekli değişkenleri `-e` parametresiyle tek tek geçebilirsiniz.
+
+### 3. Docker Compose (opsiyonel)
+
+Birden fazla servisi birlikte yönetmek isterseniz aşağıdaki örnek `docker-compose.yml` içeriğini projeye ekleyebilirsiniz:
+
+```yaml
+services:
+  palalorelo:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+```
+
+Ardından:
+
+```bash
+docker compose up --build
+```
+
+komutu ile uygulamayı başlatabilirsiniz.
+
 ## 📁 Proje Yapısı
 
 ```
