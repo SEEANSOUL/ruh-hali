@@ -1,0 +1,315 @@
+{
+    "projectId": "6911b18c001d0a1e96fb",
+    "projectName": "project-manager",
+    "settings": {
+        "services": {
+            "account": true,
+            "avatars": true,
+            "databases": true,
+            "locale": true,
+            "health": true,
+            "storage": true,
+            "teams": true,
+            "users": true,
+            "functions": true,
+            "graphql": true,
+            "messaging": true
+        },
+        "auth": {
+            "methods": {
+                "jwt": true,
+                "phone": true,
+                "invites": true,
+                "anonymous": true,
+                "email-otp": true,
+                "magic-url": true,
+                "email-password": true
+            },
+            "security": {
+                "duration": 31536000,
+                "limit": 0,
+                "sessionsLimit": 10,
+                "passwordHistory": 0,
+                "passwordDictionary": false,
+                "personalDataCheck": false,
+                "sessionAlerts": false,
+                "mockNumbers": []
+            }
+        }
+    },
+    "databases": [
+        {
+            "$id": "project_manager_db",
+            "name": "Project Manager DB",
+            "enabled": true
+        }
+    ],
+    "collections": [
+        {
+            "$id": "boards",
+            "databaseId": "project_manager_db",
+            "name": "Boards",
+            "documentSecurity": false,
+            "permissions": [
+                "read(\"users\")",
+                "create(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "attributes": [
+                {
+                    "key": "name",
+                    "type": "string",
+                    "size": 128,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "owner",
+                    "type": "string",
+                    "size": 64,
+                    "required": false,
+                    "array": false
+                },
+                {
+                    "key": "members",
+                    "type": "string",
+                    "size": 64,
+                    "required": false,
+                    "array": true
+                },
+                {
+                    "key": "shareToken",
+                    "type": "string",
+                    "size": 128,
+                    "required": false,
+                    "array": false
+                },
+                {
+                    "key": "createdAt",
+                    "type": "datetime",
+                    "required": true,
+                    "array": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "members",
+                    "type": "key",
+                    "attributes": [
+                        "members"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                },
+                {
+                    "key": "shareToken",
+                    "type": "key",
+                    "attributes": [
+                        "shareToken"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "$id": "lists",
+            "databaseId": "project_manager_db",
+            "name": "Lists",
+            "documentSecurity": false,
+            "permissions": [
+                "read(\"users\")",
+                "create(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "attributes": [
+                {
+                    "key": "boardId",
+                    "type": "string",
+                    "size": 64,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "title",
+                    "type": "string",
+                    "size": 128,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "order",
+                    "type": "integer",
+                    "required": false,
+                    "array": false
+                },
+                {
+                    "key": "createdAt",
+                    "type": "datetime",
+                    "required": true,
+                    "array": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "boardId",
+                    "type": "key",
+                    "attributes": [
+                        "boardId"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "$id": "cards",
+            "databaseId": "project_manager_db",
+            "name": "Cards",
+            "documentSecurity": false,
+            "permissions": [
+                "read(\"users\")",
+                "create(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "attributes": [
+                {
+                    "key": "listId",
+                    "type": "string",
+                    "size": 64,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "title",
+                    "type": "string",
+                    "size": 160,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "description",
+                    "type": "string",
+                    "size": 2048,
+                    "required": false,
+                    "array": false
+                },
+                {
+                    "key": "labels",
+                    "type": "string",
+                    "size": 2048,
+                    "required": false,
+                    "array": false
+                },
+                {
+                    "key": "checklists",
+                    "type": "string",
+                    "size": 4096,
+                    "required": false,
+                    "array": false
+                },
+                {
+                    "key": "assignedUsers",
+                    "type": "string",
+                    "size": 64,
+                    "required": false,
+                    "array": true
+                },
+                {
+                    "key": "dueDate",
+                    "type": "datetime",
+                    "required": false,
+                    "array": false
+                },
+                {
+                    "key": "createdAt",
+                    "type": "datetime",
+                    "required": true,
+                    "array": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "listId",
+                    "type": "key",
+                    "attributes": [
+                        "listId"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                }
+            ],
+            "enabled": true
+        },
+        {
+            "$id": "messages",
+            "databaseId": "project_manager_db",
+            "name": "Messages",
+            "documentSecurity": false,
+            "permissions": [
+                "read(\"users\")",
+                "create(\"users\")",
+                "update(\"users\")",
+                "delete(\"users\")"
+            ],
+            "attributes": [
+                {
+                    "key": "boardId",
+                    "type": "string",
+                    "size": 64,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "senderId",
+                    "type": "string",
+                    "size": 64,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "senderName",
+                    "type": "string",
+                    "size": 128,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "text",
+                    "type": "string",
+                    "size": 2048,
+                    "required": true,
+                    "array": false
+                },
+                {
+                    "key": "createdAt",
+                    "type": "datetime",
+                    "required": true,
+                    "array": false
+                }
+            ],
+            "indexes": [
+                {
+                    "key": "boardId",
+                    "type": "key",
+                    "attributes": [
+                        "boardId"
+                    ],
+                    "orders": [
+                        "ASC"
+                    ]
+                }
+            ],
+            "enabled": true
+        }
+    ]
+}
